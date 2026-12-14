@@ -410,7 +410,6 @@ var MessagesResource = class {
   constructor(httpClient) {
     this.httpClient = httpClient;
   }
-  httpClient;
   /**
    * Search for messages using tracking API
    */
@@ -457,6 +456,9 @@ var MessagesResource = class {
     );
     const data = Array.isArray(response) ? response : response?.data ?? [];
     const item = Array.isArray(data) ? data[0] : data;
+    if (item == null) {
+      throw new MimecastNotFoundError(`Mimecast returned no message info for ${id}`, response);
+    }
     return item;
   }
   /**
@@ -505,7 +507,6 @@ var ThreatsResource = class {
   constructor(httpClient) {
     this.httpClient = httpClient;
   }
-  httpClient;
   /**
    * Get threat remediation incidents
    */
@@ -557,7 +558,7 @@ var ThreatsResource = class {
       }
     );
     const data = Array.isArray(response) ? response : response?.data ?? [];
-    return Array.isArray(data) ? data[0] : data;
+    return (Array.isArray(data) ? data[0] : data) ?? [];
   }
   /**
    * Get TTP attachment protection logs
@@ -584,7 +585,7 @@ var ThreatsResource = class {
       }
     );
     const data = Array.isArray(response) ? response : response?.data ?? [];
-    return Array.isArray(data) ? data[0] : data;
+    return (Array.isArray(data) ? data[0] : data) ?? [];
   }
   /**
    * Get TTP impersonation protection logs
@@ -611,7 +612,7 @@ var ThreatsResource = class {
       }
     );
     const data = Array.isArray(response) ? response : response?.data ?? [];
-    return Array.isArray(data) ? data[0] : data;
+    return (Array.isArray(data) ? data[0] : data) ?? [];
   }
   /**
    * Get audit log events
@@ -648,7 +649,6 @@ var QueueResource = class {
   constructor(httpClient) {
     this.httpClient = httpClient;
   }
-  httpClient;
   /**
    * Get email delivery queue status
    */
@@ -664,7 +664,10 @@ var QueueResource = class {
     );
     const data = Array.isArray(response) ? response : response?.data ?? [];
     const item = Array.isArray(data) ? data[0] : data;
-    return item ?? {};
+    if (item == null) {
+      throw new MimecastError("Mimecast returned no queue status data", 0, response);
+    }
+    return item;
   }
 };
 
